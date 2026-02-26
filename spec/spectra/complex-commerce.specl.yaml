@@ -1,0 +1,433 @@
+service: complex-commerce
+generated_at: 2026-02-26T05:29:11.228117249Z
+sources:
+- observed
+- imported
+confidence_policy:
+  hard_threshold: 0.9995
+  warning_threshold: 0.95
+endpoints:
+- method: POST
+  path: /api/payments
+  status_codes:
+  - 200
+  request_schema:
+    type: object
+    required: true
+    nullable: false
+    properties:
+      amount:
+        type: number
+        required: true
+        nullable: false
+        min: 68.3
+        max: 240.0
+      checkout_id:
+        type: string
+        required: true
+        nullable: false
+        enum:
+        - chk-100
+        - chk-101
+        - chk-102
+        - chk-103
+  response_schemas:
+    200:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        payment_id:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - pay-100
+          - pay-103
+          - pay-102
+          - pay-101
+        processor:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - adyen
+          - stripe
+        status:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - authorized
+  confidence: 1.0
+  first_observed: 2026-02-20T10:00:10Z
+  last_observed: 2026-02-20T10:00:13Z
+  observation_count: 4
+  source: observed
+  source_confidence_weight: 1.0
+  invariants:
+  - expression: request.amount >= 0
+    confidence: 1.0
+  latency:
+    p50_ms: 57
+    p95_ms: 58
+    p99_ms: 58
+- method: GET
+  path: /api/checkout/{id}
+  status_codes:
+  - 200
+  request_schema:
+    type: 'null'
+    required: true
+    nullable: false
+  response_schemas:
+    200:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        status:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - created
+        total:
+          type: number
+          required: true
+          nullable: false
+          min: 68.3
+          max: 240.0
+        items_count:
+          type: integer
+          required: true
+          nullable: false
+          min: 1.0
+          max: 5.0
+        checkout_id:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - chk-102
+          - chk-103
+          - chk-101
+          - chk-100
+  confidence: 1.0
+  first_observed: 2026-02-20T10:00:06Z
+  last_observed: 2026-02-20T10:00:09Z
+  observation_count: 4
+  source: observed
+  source_confidence_weight: 1.0
+  latency:
+    p50_ms: 42
+    p95_ms: 43
+    p99_ms: 43
+- method: GET
+  path: /api/inventory/SKU-102
+  status_codes:
+  - 200
+  request_schema:
+    type: 'null'
+    required: true
+    nullable: false
+  response_schemas:
+    200:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        sku:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - SKU-102
+        available_qty:
+          type: integer
+          required: true
+          nullable: false
+          min: 7.0
+          max: 7.0
+        reserved_qty:
+          type: integer
+          required: true
+          nullable: false
+          min: 2.0
+          max: 2.0
+  confidence: 1.0
+  first_observed: 2026-02-20T10:00:16Z
+  last_observed: 2026-02-20T10:00:16Z
+  observation_count: 1
+  source: observed
+  source_confidence_weight: 1.0
+  latency:
+    p50_ms: 29
+    p95_ms: 29
+    p99_ms: 29
+- method: GET
+  path: /api/inventory/SKU-101
+  status_codes:
+  - 200
+  request_schema:
+    type: 'null'
+    required: true
+    nullable: false
+  response_schemas:
+    200:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        available_qty:
+          type: integer
+          required: true
+          nullable: false
+          min: 15.0
+          max: 15.0
+        reserved_qty:
+          type: integer
+          required: true
+          nullable: false
+          min: 1.0
+          max: 1.0
+        sku:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - SKU-101
+  confidence: 1.0
+  first_observed: 2026-02-20T10:00:15Z
+  last_observed: 2026-02-20T10:00:15Z
+  observation_count: 1
+  source: observed
+  source_confidence_weight: 1.0
+  latency:
+    p50_ms: 30
+    p95_ms: 30
+    p99_ms: 30
+- method: POST
+  path: /api/checkout
+  status_codes:
+  - 201
+  request_schema:
+    type: object
+    required: true
+    nullable: false
+    properties:
+      amount:
+        type: number
+        required: true
+        nullable: false
+        min: 44.7
+        max: 315.9
+      user_id:
+        type: integer
+        required: true
+        nullable: false
+        min: 1001.0
+        max: 1006.0
+      cart_id:
+        type: string
+        required: true
+        nullable: false
+        enum:
+        - c-102
+        - c-103
+        - c-105
+        - c-100
+        - c-101
+        - c-104
+      currency:
+        type: string
+        required: true
+        nullable: false
+        enum:
+        - USD
+      payment_method:
+        type: string
+        required: true
+        nullable: false
+        enum:
+        - wallet
+        - card
+  response_schemas:
+    201:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        status:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - created
+        total:
+          type: number
+          required: true
+          nullable: false
+          min: 44.7
+          max: 315.9
+        checkout_id:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - chk-105
+          - chk-102
+          - chk-103
+          - chk-101
+          - chk-100
+          - chk-104
+  confidence: 1.0
+  first_observed: 2026-02-20T10:00:00Z
+  last_observed: 2026-02-20T10:00:05Z
+  observation_count: 6
+  source: observed
+  source_confidence_weight: 1.0
+  invariants:
+  - expression: request.amount >= 0
+    confidence: 1.0
+  - expression: request.user_id >= 0
+    confidence: 1.0
+  latency:
+    p50_ms: 75
+    p95_ms: 81
+    p99_ms: 81
+- method: GET
+  path: /api/inventory/SKU-100
+  status_codes:
+  - 200
+  request_schema:
+    type: 'null'
+    required: true
+    nullable: false
+  response_schemas:
+    200:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        sku:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - SKU-100
+        available_qty:
+          type: integer
+          required: true
+          nullable: false
+          min: 42.0
+          max: 42.0
+        reserved_qty:
+          type: integer
+          required: true
+          nullable: false
+          min: 3.0
+          max: 3.0
+  confidence: 1.0
+  first_observed: 2026-02-20T10:00:14Z
+  last_observed: 2026-02-20T10:00:14Z
+  observation_count: 1
+  source: observed
+  source_confidence_weight: 1.0
+  latency:
+    p50_ms: 31
+    p95_ms: 31
+    p99_ms: 31
+- method: GET
+  path: /api/inventory/SKU-103
+  status_codes:
+  - 200
+  request_schema:
+    type: 'null'
+    required: true
+    nullable: false
+  response_schemas:
+    200:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        sku:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - SKU-103
+        available_qty:
+          type: integer
+          required: true
+          nullable: false
+          min: 80.0
+          max: 80.0
+        reserved_qty:
+          type: integer
+          required: true
+          nullable: false
+          min: 4.0
+          max: 4.0
+  confidence: 1.0
+  first_observed: 2026-02-20T10:00:17Z
+  last_observed: 2026-02-20T10:00:17Z
+  observation_count: 1
+  source: observed
+  source_confidence_weight: 1.0
+  latency:
+    p50_ms: 33
+    p95_ms: 33
+    p99_ms: 33
+- method: GET
+  path: /api/inventory/{sku}
+  status_codes:
+  - 200
+  request_schema: null
+  response_schemas:
+    200:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        sku:
+          type: string
+          required: true
+          nullable: false
+        available_qty:
+          type: integer
+          required: true
+          nullable: false
+        reserved_qty:
+          type: integer
+          required: false
+          nullable: false
+  confidence: 0.35
+  first_observed: 2026-02-26T05:29:11.206340475Z
+  last_observed: 2026-02-26T05:29:11.206340683Z
+  observation_count: 0
+  source: imported
+  source_confidence_weight: 0.35
+topology:
+- from: billing-orchestrator
+  to: complex-commerce
+  protocol: http
+  observation_count: 4
+- from: web-gateway
+  to: complex-commerce
+  protocol: http
+  observation_count: 14
+sequences:
+- from: payment_create
+  to: inventory_get
+  confidence: 1.0
+  count: 4
+- from: checkout_create
+  to: checkout_get
+  confidence: 1.0
+  count: 4
+- from: checkout_get
+  to: payment_create
+  confidence: 1.0
+  count: 4

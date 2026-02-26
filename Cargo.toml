@@ -1,0 +1,43 @@
+[workspace]
+members = [
+  "crates/spectra-cli",
+  "crates/spectra-capture",
+  "crates/spectra-config",
+  "crates/spectra-ebpf",
+  "crates/spectra-ebpf-progs",
+  "crates/spectra-induction",
+  "crates/spectra-specl",
+  "crates/spectra-store",
+  "crates/spectra-openapi",
+  "crates/spectra-ci",
+  "crates/spectra-integrations",
+  "crates/spectra-enterprise",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+version = "0.1.0"
+
+[workspace.dependencies]
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+clap_complete = "4"
+regex = "1"
+rusqlite = { version = "0.31", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+sha2 = "0.10"
+simd-json = "0.13"
+thiserror = "1"
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
+url = "2"
+uuid = { version = "1", features = ["serde", "v4"] }
+openapiv3 = "2"
+indexmap = { version = "2", features = ["serde"] }
+reqwest = { version = "0.12", features = ["blocking", "json", "rustls-tls"], default-features = false }

@@ -1,0 +1,16 @@
+[package]
+name = "spectra-induction"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+python-hooks = []
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+indexmap.workspace = true
+serde_json.workspace = true
+spectra-capture = { path = "../spectra-capture" }
+spectra-specl = { path = "../spectra-specl" }

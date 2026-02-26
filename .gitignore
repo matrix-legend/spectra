@@ -1,0 +1,10 @@
+/target
+.spectra/
+*.log
+# Spectra generated artifacts
+.spectra/latest/
+.spectra/imported/
+.spectra/index.db
+.spectra/bundles/
+reports/portfolio/
+reports/complex-commerce/

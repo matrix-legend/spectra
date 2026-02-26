@@ -1,0 +1,26 @@
+name: spectra-ci-example
+on:
+  pull_request:
+
+jobs:
+  spectra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/spectra-check
+        with:
+          service: demo
+          base: spec/spectra/demo.specl.yaml
+          head: .spectra/latest/demo.specl.yaml
+          strict: false
+
+  spectra-portfolio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/spectra-portfolio
+        with:
+          spec_dir: spec/spectra
+          latest_dir: .spectra/latest
+          registry: .spectra/enterprise/registry.toml
+          policy: .spectra/enterprise/policy.toml

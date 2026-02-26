@@ -1,0 +1,150 @@
+service: tiny-invoice
+generated_at: 2026-02-26T05:38:31.995951007Z
+sources:
+- observed
+- imported
+confidence_policy:
+  hard_threshold: 0.9995
+  warning_threshold: 0.95
+endpoints:
+- method: GET
+  path: /api/invoices/{id}
+  status_codes:
+  - 200
+  request_schema:
+    type: 'null'
+    required: true
+    nullable: false
+  response_schemas:
+    200:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        invoice_id:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - inv-1
+          - inv-2
+        status:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - issued
+        amount:
+          type: number
+          required: true
+          nullable: false
+          min: 50.0
+          max: 75.0
+  confidence: 1.0
+  first_observed: 2026-02-25T11:00:03Z
+  last_observed: 2026-02-25T11:00:04Z
+  observation_count: 4
+  source: observed
+  source_confidence_weight: 1.0
+  latency:
+    p50_ms: 13
+    p95_ms: 13
+    p99_ms: 13
+- method: POST
+  path: /api/invoices
+  status_codes:
+  - 201
+  - 422
+  - 500
+  request_schema:
+    type: object
+    required: true
+    nullable: false
+    properties:
+      email:
+        type: string
+        required: false
+        nullable: false
+        enum:
+        - dc403558f3@example.test
+        - ba1e9cd755@example.test
+      customer_id:
+        type: integer
+        required: true
+        nullable: false
+        min: 10.0
+        max: 20.0
+      amount:
+        type: number
+        required: true
+        nullable: false
+        min: -10.0
+        max: 75.0
+  response_schemas:
+    201:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        status:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - issued
+        invoice_id:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - inv-1
+          - inv-2
+    422:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        error:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - invalid amount
+    500:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        error:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - db timeout
+  confidence: 1.0
+  first_observed: 2026-02-25T11:00:00Z
+  last_observed: 2026-02-25T11:00:05Z
+  observation_count: 8
+  source: observed
+  source_confidence_weight: 1.0
+  invariants:
+  - expression: request.customer_id >= 0
+    confidence: 1.0
+  latency:
+    p50_ms: 24
+    p95_ms: 66
+    p99_ms: 66
+topology:
+- from: billing-web
+  to: tiny-invoice
+  protocol: http
+  observation_count: 12
+sequences:
+- from: create_invoice
+  to: create_invoice
+  confidence: 1.0
+  count: 5
+- from: get_invoice
+  to: get_invoice
+  confidence: 1.0
+  count: 3

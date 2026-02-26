@@ -1,0 +1,46 @@
+openapi: 3.0.0
+info:
+  title: Sample Order Service
+  version: 1.0.0
+paths:
+  /api/orders:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id, items]
+              properties:
+                user_id:
+                  type: integer
+                  minimum: 1
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      price:
+                        type: number
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order_id:
+                    type: string
+                  status:
+                    type: string
+        '422':
+          description: validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string

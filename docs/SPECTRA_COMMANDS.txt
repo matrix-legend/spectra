@@ -1,0 +1,260 @@
+SPECTRA COMMAND GUIDE
+=====================
+
+What Spectra Is
+---------------
+Spectra is a behavioral specification engine for services. It observes runtime HTTP events,
+induces a living spec (SPECL), tracks drift between baseline and latest behavior, and exports
+integration payloads for CI, monitoring, and notifications.
+
+Main Data Locations
+-------------------
+Baseline spec:
+  spec/spectra/<service>.specl.yaml
+
+Latest candidate spec:
+  .spectra/latest/<service>.specl.yaml
+
+Imported OpenAPI seed:
+  .spectra/imported/<service>.specl.yaml
+
+SQLite index/history:
+  .spectra/index.db
+
+Config file:
+  .spectra/config.toml
+
+Core Workflow
+-------------
+1) Observe data and generate/update latest spec.
+2) Validate, inspect stats, and diff/check against baseline.
+3) Promote latest to baseline when change is intentional.
+4) Monitor anomalies and export/notify to external systems.
+
+Commands
+--------
+
+Observe
+  spectra observe [--service <name>] [--duration <sec>] [--input <ndjson>]
+                 [--sample-rate <0..1>] [--max-events <n>] [--max-body-bytes <n>]
+                 [--openapi-seed <file>] [--output <path>]
+
+Project Bootstrap
+  spectra project init [--service <name>] [--force-config] [--update-gitignore]
+    Initialize current repository for Spectra usage and sensible defaults.
+
+Shell Completions
+  spectra completions --shell bash|zsh|fish|powershell|elvish
+    Emit shell completion script for the `spectra` command.
+
+Spec
+  spectra spec show [--service <name>] [--format yaml|json|table]
+  spectra spec query [--service <name>] --q <text> [--format json|table]
+  spectra spec explain [--service <name>] --endpoint "METHOD /path"
+  spectra spec diff --base <specl.yaml> --head <specl.yaml> [--format json|md]
+  spectra spec history [--service <name>] [--limit <n>]
+  spectra spec validate [--service <name>] [--json]
+  spectra spec stats [--service <name>] [--json]
+  spectra spec promote [--service <name>]
+
+Check
+  spectra check [--service <name>] [--strict] [--json]
+
+Import
+  spectra import openapi --file <openapi.yaml> [--service <name>]
+
+Monitor
+  spectra monitor report [--service <name>] [--output <file>]
+  spectra monitor anomalies [--service <name>]
+                           [--latency-factor <f>] [--confidence-drop <f>]
+                           [--json] [--fail-on-anomaly]
+
+Integrations Export
+  spectra integrations export [--service <name>]
+                             --target prometheus|otel|datadog|grafana|sarif|github-actions|gitlab-ci|jenkins
+                             [--output <file>] [--latest]
+
+Integrations Notify
+  spectra integrations notify [--service <name>]
+                             --target slack|pagerduty|github
+                             [--output <file>]
+                             [--webhook-url <url>] [--bearer-token <token>]
+                             [--latency-factor <f>] [--confidence-drop <f>]
+                             [--fail-if-critical]
+
+Analyze (Deep Runtime Intelligence)
+  spectra analyze hotspots [--service <name>] [--latest]
+                          [--limit <n>] [--format json|md] [--output <file>]
+    Rank high-risk endpoints by traffic, confidence, latency, and schema complexity.
+
+  spectra analyze blast-radius [--service <name>]
+                              [--base <specl.yaml>] [--head <specl.yaml>]
+                              [--format json|md] [--output <file>]
+    Estimate impacted services and sequence rules for a behavioral change set.
+
+  spectra analyze governance [--service <name>] [--latest]
+                            [--anomaly-count <n>] [--registry <file>]
+                            [--format json|md] [--output <file>]
+    Compute ownership-aware governance score from confidence, diffs, and anomalies.
+
+  spectra analyze report [--service <name>]
+                        [--tier critical|high|medium|low]
+                        [--policy <file>] [--registry <file>]
+                        [--anomaly-count <n>] [--format json|md] [--output <file>]
+    Produce executive report combining gate, governance, blast radius, and hotspots.
+
+  spectra analyze repo-scale [--root <dir>] [--limit <n>]
+                            [--format json|md] [--output <file>]
+    Analyze repository scale footprint (files/lines/bytes/extensions/largest files).
+
+Enterprise Controls
+  Registry:
+    spectra enterprise registry init [--path <file>] [--force]
+    spectra enterprise registry show [--path <file>] [--json]
+    spectra enterprise registry validate [--path <file>] [--json]
+    spectra enterprise registry upsert [--path <file>] --service <name> --owner-team <team>
+                                      --tier critical|high|medium|low
+                                      [--repo <url>] [--slack-channel <chan>]
+                                      [--pagerduty-service <svc>] [--tags a,b,c]
+    spectra enterprise registry remove [--path <file>] --service <name>
+
+  Policy:
+    spectra enterprise policy init [--path <file>] [--force]
+    spectra enterprise policy show [--path <file>] [--json]
+    spectra enterprise policy validate [--path <file>] [--json]
+    spectra enterprise policy set-tier [--path <file>]
+                                      --tier critical|high|medium|low
+                                      [--min-confidence <0..1>]
+                                      [--max-breaking-changes <n>]
+                                      [--max-p95-ms <n>]
+                                      [--max-anomalies <n>]
+
+  Release Gate:
+    spectra enterprise gate [--service <name>]
+                           [--tier critical|high|medium|low]
+                           [--policy <file>] [--registry <file>]
+                           [--anomaly-count <n>] [--json] [--strict]
+    Compute and enforce policy gate over live diff/latency/confidence/anomaly state.
+
+Packaging (Release Artifacts)
+  spectra package manifest [--service <name>]
+                          [--base <specl.yaml>] [--head <specl.yaml>]
+                          [--policy <file>] [--registry <file>]
+                          [--tier critical|high|medium|low]
+                          [--anomaly-count <n>]
+                          [--format json|md|yaml] [--output <file>]
+    Generate release manifest artifact for promotion/deploy approval.
+
+  spectra package bundle [--service <name>]
+                        [--base <specl.yaml>] [--head <specl.yaml>]
+                        [--policy <file>] [--registry <file>]
+                        [--tier critical|high|medium|low]
+                        [--anomaly-count <n>] [--output-dir <dir>]
+    Create full release bundle with:
+    - manifest (json+md)
+    - behavioral diffs (json+md)
+    - anomaly report (json)
+    - enterprise report (json+md)
+    - CI snippets (GitHub/GitLab/Jenkins)
+    - monitoring exports (Prometheus/OTel/Datadog/Grafana)
+    - repository scale analysis
+
+  spectra package evidence [--service <name>] [--latest] [--output <file>]
+    Produce concise evidence summary for audits/release reviews.
+
+Portfolio (Fleet-Scale Governance)
+  spectra portfolio report [--registry <file>] [--policy <file>]
+                          [--spec-dir <dir>] [--latest-dir <dir>]
+                          [--registry-only]
+                          [--top <n>]
+                          [--format json|md|csv] [--output <file>]
+    Compute fleet-wide risk/governance/gate summary for all discoverable services.
+
+  spectra portfolio failures [--registry <file>] [--policy <file>]
+                            [--spec-dir <dir>] [--latest-dir <dir>]
+                            [--registry-only]
+                            [--json] [--limit <n>]
+    Show failing services sorted by portfolio risk.
+
+  spectra portfolio snapshot [--label <text>]
+                            [--registry <file>] [--policy <file>]
+                            [--spec-dir <dir>] [--latest-dir <dir>]
+                            [--registry-only]
+    Persist a fleet snapshot in SQLite for trend/history analysis.
+
+  spectra portfolio history [--limit <n>] [--snapshot-id <id>] [--json]
+    List historical portfolio snapshots, or inspect services for one snapshot ID.
+
+GitHub Actions Included
+-----------------------
+- `.github/actions/spectra-check/action.yml`: per-service behavioral diff/check on PRs.
+- `.github/actions/spectra-portfolio/action.yml`: fleet-scale portfolio report + optional snapshot.
+
+Git
+  spectra git status [--service <name>] [--json]
+    Show branch/head, working tree cleanliness, and spec drift summary.
+
+  spectra git diff [--service <name>] [--reference <git-ref>] [--latest] [--format json|md]
+    Compare spec in git reference (e.g. HEAD) with current baseline/latest.
+
+  spectra git snapshot [--service <name>] [--output <file>]
+    Write a markdown snapshot artifact combining git context + spec drift summary.
+
+Config
+  spectra config init [--path <file>] [--force]
+  spectra config show [--path <file>] [--json]
+  spectra config validate [--path <file>]
+
+Doctor
+  spectra doctor [--service <name>] [--json]
+
+Notes on Service Resolution
+---------------------------
+Most commands accept --service. If omitted, Spectra uses defaults.service from .spectra/config.toml.
+If neither is set, command exits with a clear error.
+
+Config Defaults
+---------------
+The config file controls runtime defaults:
+- observe.sample_rate / observe.max_events / observe.max_body_bytes / observe.duration_secs
+- monitor.latency_factor / monitor.confidence_drop
+- integrations.timeout_secs / integrations.retry_attempts / integrations.retry_backoff_ms
+
+Sample Project
+--------------
+There is a tested sample at:
+  examples/sample-order-service/
+
+Complex enterprise scenario fixture:
+  examples/complex-commerce-platform/
+
+Run the full demo:
+  ./scripts/run_sample_project_demo.sh
+
+Run the enterprise deep-analysis demo:
+  ./scripts/run_complex_enterprise_demo.sh
+
+Run the fleet portfolio demo:
+  ./scripts/run_portfolio_demo.sh
+
+Global Install / Publish Helpers
+--------------------------------
+- `./scripts/install_spectra.sh`: build + install `spectra` and `spectra-cli` to `~/.local/bin`
+- `./scripts/publish_to_github.sh`: create/push repository via authenticated `gh` CLI
+
+This script:
+- builds sample service
+- observes bundled traffic.ndjson
+- seeds from openapi.yaml
+- runs show/validate/stats/check/anomalies
+- exports integration outputs to /tmp
+
+Enterprise script additionally:
+- computes hotspots/blast radius/governance/report
+- validates enterprise registry/policy and runs release gate
+- generates package manifest/evidence/bundle artifacts in reports/complex-commerce/
+
+Portfolio script additionally:
+- builds multi-service baseline/latest SPECL artifacts
+- evaluates whole-fleet report/failures
+- records and queries portfolio snapshot history in `.spectra/index.db`

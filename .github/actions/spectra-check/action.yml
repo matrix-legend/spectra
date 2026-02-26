@@ -1,0 +1,27 @@
+name: "Spectra Check"
+description: "Run Spectra behavioral diff and check"
+inputs:
+  service:
+    description: "Service name"
+    required: true
+  base:
+    description: "Base SPECL path"
+    required: true
+  head:
+    description: "Head SPECL path"
+    required: true
+  strict:
+    description: "Whether to fail on confirmed regressions"
+    required: false
+    default: "false"
+runs:
+  using: "composite"
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        cargo build --release -p spectra-cli
+        ./target/release/spectra-cli spec diff --base "${{ inputs.base }}" --head "${{ inputs.head }}" --format md > spectra_diff.md
+        ./target/release/spectra-cli check --service "${{ inputs.service }}" $([ "${{ inputs.strict }}" = "true" ] && echo "--strict" || true)
+        echo "### Spectra Behavioral Diff" >> "$GITHUB_STEP_SUMMARY"
+        cat spectra_diff.md >> "$GITHUB_STEP_SUMMARY"

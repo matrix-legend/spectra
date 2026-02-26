@@ -1,0 +1,91 @@
+openapi: 3.0.3
+info:
+  title: Complex Commerce Platform
+  version: 1.0.0
+paths:
+  /api/checkout:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cart_id, user_id, amount]
+              properties:
+                cart_id:
+                  type: string
+                user_id:
+                  type: integer
+                amount:
+                  type: number
+                currency:
+                  type: string
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [checkout_id, status, total]
+                properties:
+                  checkout_id:
+                    type: string
+                  status:
+                    type: string
+                  total:
+                    type: number
+  /api/checkout/{id}:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [checkout_id, status, total, items_count]
+                properties:
+                  checkout_id:
+                    type: string
+                  status:
+                    type: string
+                  total:
+                    type: number
+                  items_count:
+                    type: integer
+  /api/payments:
+    post:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [payment_id, status]
+                properties:
+                  payment_id:
+                    type: string
+                  status:
+                    type: string
+                  processor:
+                    type: string
+  /api/inventory/{sku}:
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sku, available_qty]
+                properties:
+                  sku:
+                    type: string
+                  available_qty:
+                    type: integer
+                  reserved_qty:
+                    type: integer

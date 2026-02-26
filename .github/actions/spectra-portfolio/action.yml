@@ -1,0 +1,46 @@
+name: "Spectra Portfolio"
+description: "Run Spectra fleet-scale portfolio analytics and publish summary"
+inputs:
+  spec_dir:
+    description: "Baseline spec directory"
+    required: false
+    default: "spec/spectra"
+  latest_dir:
+    description: "Latest spec directory"
+    required: false
+    default: ".spectra/latest"
+  registry:
+    description: "Registry file path"
+    required: false
+    default: ".spectra/enterprise/registry.toml"
+  policy:
+    description: "Policy file path"
+    required: false
+    default: ".spectra/enterprise/policy.toml"
+  snapshot_label:
+    description: "Optional snapshot label to persist in sqlite"
+    required: false
+    default: ""
+runs:
+  using: "composite"
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        cargo build --release -p spectra-cli
+        ./target/release/spectra-cli portfolio report \
+          --spec-dir "${{ inputs.spec_dir }}" \
+          --latest-dir "${{ inputs.latest_dir }}" \
+          --registry "${{ inputs.registry }}" \
+          --policy "${{ inputs.policy }}" \
+          --format md > spectra_portfolio.md
+        if [ -n "${{ inputs.snapshot_label }}" ]; then
+          ./target/release/spectra-cli portfolio snapshot \
+            --label "${{ inputs.snapshot_label }}" \
+            --spec-dir "${{ inputs.spec_dir }}" \
+            --latest-dir "${{ inputs.latest_dir }}" \
+            --registry "${{ inputs.registry }}" \
+            --policy "${{ inputs.policy }}"
+        fi
+        echo "### Spectra Portfolio Report" >> "$GITHUB_STEP_SUMMARY"
+        cat spectra_portfolio.md >> "$GITHUB_STEP_SUMMARY"

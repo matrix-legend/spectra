@@ -1,0 +1,236 @@
+service: demo
+generated_at: 2026-02-26T04:31:48.883850958Z
+sources:
+- observed
+- imported
+confidence_policy:
+  hard_threshold: 0.9995
+  warning_threshold: 0.95
+endpoints:
+- method: POST
+  path: /api/orders
+  status_codes:
+  - 422
+  - 200
+  - 500
+  request_schema:
+    type: object
+    required: true
+    nullable: false
+    properties:
+      items:
+        type: array
+        required: true
+        nullable: false
+        items:
+          type: object
+          required: true
+          nullable: false
+          properties:
+            price:
+              type: number
+              required: true
+              nullable: false
+              min: 10.1
+              max: 11.9
+      user_id:
+        type: integer
+        required: true
+        nullable: false
+        min: 2.0
+        max: 20.0
+      email:
+        type: string
+        required: true
+        nullable: false
+  response_schemas:
+    200:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        status:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - pending
+        order_id:
+          type: string
+          required: true
+          nullable: false
+        total:
+          type: number
+          required: true
+          nullable: false
+          min: 10.0
+          max: 10.0
+    422:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        code:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - E_VALIDATION
+        error:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - validation
+    500:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        order_id:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - ord-19
+        total:
+          type: number
+          required: true
+          nullable: false
+          min: 10.0
+          max: 10.0
+        status:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - pending
+  confidence: 1.0
+  first_observed: 2026-02-26T04:31:48.866986197Z
+  last_observed: 2026-02-26T04:31:48.866986197Z
+  observation_count: 19
+  source: observed
+  source_confidence_weight: 1.0
+  invariants:
+  - expression: request.user_id >= 0
+    confidence: 1.0
+  - expression: request.items[].price >= 0
+    confidence: 1.0
+  latency:
+    p50_ms: 26
+    p95_ms: 34
+    p99_ms: 34
+- method: GET
+  path: /api/orders/{id}
+  status_codes:
+  - 200
+  - 500
+  request_schema:
+    type: object
+    required: true
+    nullable: false
+    properties:
+      items:
+        type: array
+        required: true
+        nullable: false
+        items:
+          type: object
+          required: true
+          nullable: false
+          properties:
+            price:
+              type: number
+              required: true
+              nullable: false
+              min: 10.0
+              max: 11.4
+      user_id:
+        type: integer
+        required: true
+        nullable: false
+        min: 1.0
+        max: 15.0
+      email:
+        type: string
+        required: true
+        nullable: false
+        enum:
+        - f1662b4c66@example.test
+        - 304956f952@example.test
+        - 0d8d0a2484@example.test
+  response_schemas:
+    200:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        order_id:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - ord-14
+          - ord-7
+        status:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - pending
+        total:
+          type: number
+          required: true
+          nullable: false
+          min: 10.0
+          max: 10.0
+    500:
+      type: object
+      required: true
+      nullable: false
+      properties:
+        error:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - validation
+        code:
+          type: string
+          required: true
+          nullable: false
+          enum:
+          - E_VALIDATION
+  confidence: 1.0
+  first_observed: 2026-02-26T04:31:48.866986197Z
+  last_observed: 2026-02-26T04:31:48.866986197Z
+  observation_count: 4
+  source: observed
+  source_confidence_weight: 1.0
+  invariants:
+  - expression: request.user_id >= 0
+    confidence: 1.0
+  - expression: request.items[].price >= 0
+    confidence: 1.0
+  latency:
+    p50_ms: 22
+    p95_ms: 29
+    p99_ms: 29
+topology:
+- from: storefront-web
+  to: demo
+  protocol: http
+  observation_count: 23
+sequences:
+- from: create_order
+  to: auth
+  confidence: 0.75
+  count: 6
+- from: create_order
+  to: create_order
+  confidence: 0.25
+  count: 2
+- from: auth
+  to: create_order
+  confidence: 0.875
+  count: 7
